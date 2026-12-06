@@ -420,7 +420,7 @@ const Room = (() => {
 
 /* ---------- The pendulum wall clock ---------- */
 const Clock = (() => {
-  let ctx, caseImg, ring = [], swing = 0;
+  let ctx, caseImg, ring = [], face = [], swing = 0;
   const CX = 48, CY = 45;
 
   function init(canvas) {
@@ -442,6 +442,9 @@ const Clock = (() => {
     R(x, CX - 1, CY - 25, 2, 4, K.d);
     outline(c);
     caseImg = c;
+    for (let y = -22; y <= 22; y++) for (let X = -22; X <= 22; X++) { // dial pixels, with their angle from 12 o'clock
+      if (Math.hypot(X, y) <= 22.4) face.push([CX + X, CY + y, ((Math.atan2(X, -y) / (2 * Math.PI)) + 1) % 1]);
+    }
     for (let y = -32; y <= 32; y++) for (let X = -32; X <= 32; X++) { // progress ring pixels
       const d = Math.hypot(X, y);
       if (d >= 29.2 && d < 32.2) ring.push([CX + X, CY + y, ((Math.atan2(X, -y) / (2 * Math.PI)) + 1) % 1]);
@@ -460,10 +463,17 @@ const Clock = (() => {
       const lit = f < done, focus = ph[2] === "focus";
       R(x, X, Y, 1, 1, lit ? (focus ? K.l : K.T) : (focus ? "#3f5a40" : "#6b5236"));
     }
-    // Hands: the long hand points at the minutes left; the red second hand ticks
-    const left = st.left, sec = Math.floor(st.e) % 60;
-    const am = ((left / 60) % 60) / 60 * Math.PI * 2, as = (sec / 60) * Math.PI * 2;
-    L(x, CX, CY, CX + 17 * Math.sin(am), CY - 17 * Math.cos(am), K.k, 2);
+    // Countdown dial, like a kitchen timer: a wedge from 12 covers the minutes left in this part
+    // and shrinks back toward 12 as time runs out, so the face always agrees with the digits.
+    const shown = Math.ceil(st.left - 1e-6);                       // the same whole seconds the digits show
+    const frac = Math.min(st.left / 3600, 1);                      // a 60-minute dial; longer parts show a full disc
+    const wedge = st.kind === "break" ? "#efd3a0" : "#c3d9a6";
+    if (frac > 0) for (const [X, Y, f] of face) if (f < frac) R(x, X, Y, 1, 1, wedge);
+    const am = frac * Math.PI * 2;
+    if (frac > 0 && frac < 1) L(x, CX, CY, CX + 21 * Math.sin(am), CY - 21 * Math.cos(am), K.k, 2); // the wedge's edge
+    else L(x, CX, CY, CX, CY - 21, K.k, 2);
+    // The red second hand ticks forward once a second and reaches 12 exactly when the minute digits roll over
+    const sec = (60 - (shown % 60)) % 60, as = (sec / 60) * Math.PI * 2;
     L(x, CX - 5 * Math.sin(as), CY + 5 * Math.cos(as), CX + 22 * Math.sin(as), CY - 22 * Math.cos(as), K.b);
     E(x, CX, CY, 2, 2, K.k); R(x, CX, CY, 1, 1, K.T);
     // Pendulum: one swing per second, damping to rest when paused
