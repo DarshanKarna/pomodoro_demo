@@ -1,0 +1,6 @@
+# Local tooling and reference material, not part of the site
+.agents/
+.claude/
+.impeccable/
+rea_target/
+skills-lock.json
