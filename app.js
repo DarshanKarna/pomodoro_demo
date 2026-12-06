@@ -335,7 +335,7 @@ addEventListener("keydown", (e) => {
 const LIMITS = { focus: [5, 90, 5], brk: [1, 30, 1] };
 function syncSettings() {
   const s = store.settings;
-  $("#focusOut").textContent = `${s.focus} min`; $("#brkOut").textContent = `${s.brk} min`;
+  $("#focusOut").innerHTML = `${s.focus}<small> min</small>`; $("#brkOut").innerHTML = `${s.brk}<small> min</small>`; // numbers are clamped ints
   $("#totalOut").textContent = `Whole session: ${s.focus * 2 + s.brk} minutes`;
 }
 document.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => {
