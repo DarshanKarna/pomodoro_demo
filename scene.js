@@ -387,12 +387,13 @@ const Room = (() => {
 
     // Evening: the room dims and only the candle, the lights and the radio lamp glow
     if (night) { x.fillStyle = "rgba(12,22,26,0.45)"; x.fillRect(0, 0, 320, 180); }
-    const fl = still ? 0 : (Math.random() < 0.3 ? 1 : 0);
-    x.globalCompositeOperation = "lighter";
-    const glow = night ? [[40, 0.03], [30, 0.04], [20, 0.06], [10, 0.09]] : [[30, 0.035], [22, 0.045], [14, 0.06], [8, 0.08]];
-    for (const [r, a] of glow) E(x, 162, 114, r, r, `rgba(255,200,120,${a * (fl ? 0.8 : 1)})`);
-    x.globalCompositeOperation = "source-over";
-    R(x, 160 + fl, 110 + fl, 3, 5 - fl, K.y); R(x, 161, 112, 1, 3, "#fff6d8"); R(x, 160, 114, 3, 1, K.t);
+    if (night) { // the candle is lit only in the evening; by day just the wick shows
+      const fl = still ? 0 : (Math.random() < 0.3 ? 1 : 0);
+      x.globalCompositeOperation = "lighter";
+      for (const [r, a] of [[40, 0.03], [30, 0.04], [20, 0.06], [10, 0.09]]) E(x, 162, 114, r, r, `rgba(255,200,120,${a * (fl ? 0.8 : 1)})`);
+      x.globalCompositeOperation = "source-over";
+      R(x, 160 + fl, 110 + fl, 3, 5 - fl, K.y); R(x, 161, 112, 1, 3, "#fff6d8"); R(x, 160, 114, 3, 1, K.t);
+    }
     R(x, 209, 111, 1, 1, playing ? K.l : K.W);                     // radio lamp
 
     // Fairy lights
