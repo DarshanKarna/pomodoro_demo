@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1b2620">
+  <title>Study Room</title>
+  <script>/* pick the saved theme before the first paint, so the room never flashes the wrong one */
+    try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem("studyroom.v1")) || {}).theme === "light" ? "light" : "dark"; }
+    catch { document.documentElement.dataset.theme = "dark"; }</script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="scene" aria-hidden="true"><canvas id="room" width="320" height="180"></canvas></div>
+
+  <!-- Greeting: a little dialogue box, typed out letter by letter -->
+  <section id="greeting" class="greeting" aria-labelledby="helloText">
+    <div class="dialog pix">
+      <canvas id="portrait" class="portrait" width="40" height="30" aria-hidden="true"></canvas>
+      <div class="dialog-body">
+        <h1 class="hello"><span class="sr" id="helloText">Hello Aayushma.</span><span aria-hidden="true" data-type="Hello Aayushma."></span></h1>
+        <p class="ask"><span class="sr">How was your day?</span><span aria-hidden="true" data-type="How was your day?"></span><span class="caret" aria-hidden="true"></span></p>
+        <div class="after" id="after">
+          <div class="moods" role="radiogroup" aria-label="Your day">
+            <button type="button" class="chip pix" role="radio" aria-checked="false" data-mood="lovely"><i data-icon="sun"></i>Lovely</button>
+            <button type="button" class="chip pix" role="radio" aria-checked="false" data-mood="calm"><i data-icon="leaf"></i>Calm</button>
+            <button type="button" class="chip pix" role="radio" aria-checked="false" data-mood="tired"><i data-icon="moon"></i>Tired</button>
+            <button type="button" class="chip pix" role="radio" aria-checked="false" data-mood="heavy"><i data-icon="cloud"></i>Heavy</button>
+          </div>
+          <label class="note-label" for="dayNote">A few words, if you like</label>
+          <textarea id="dayNote" class="pix" rows="2" maxlength="400" placeholder="Today I..."></textarea>
+          <button type="button" id="enter" class="btn primary pix">Come in <i data-icon="play"></i></button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <canvas id="dissolve" class="dissolve" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <span class="wordmark"><i data-icon="leaf"></i><span class="wm-text">Study Room</span></span>
+    <nav class="tools" aria-label="Room settings">
+      <button type="button" class="tool pix" id="tickBtn" aria-pressed="true" title="Clock tick"><i data-icon="tick"></i><span>Tick</span></button>
+      <button type="button" class="tool pix" id="soundBtn" aria-expanded="false" aria-controls="sounds" title="Sounds and volume"><i data-icon="speaker"></i><span>Sounds</span></button>
+      <button type="button" class="tool pix" id="themeBtn" title="Switch the room between day and evening"><i data-icon="sun"></i><span>Day</span></button>
+      <button type="button" class="tool pix" id="bookBtn" aria-expanded="false" aria-controls="notebook" title="Notebook"><i data-icon="book"></i><span>Notebook</span></button>
+      <button type="button" class="tool pix" id="dialBtn" aria-expanded="false" aria-controls="settings" title="Timer lengths"><i data-icon="dial"></i><span>Lengths</span></button>
+    </nav>
+  </header>
+
+  <main class="ui">
+    <section class="panel pix" aria-label="Study timer">
+      <canvas id="clock" class="clock" width="96" height="142" aria-hidden="true"></canvas>
+      <p class="time" id="timeText">25:00</p>
+      <p class="phase" id="phaseText">Focus 1 of 2</p>
+      <div class="track" id="track" aria-hidden="true"></div>
+      <div class="controls">
+        <button type="button" class="btn square pix" id="resetBtn" title="Start the session over"><i data-icon="reset"></i><span class="sr">Start over</span></button>
+        <button type="button" class="btn primary go pix" id="goBtn"><i data-icon="play" id="goIcon"></i><span id="goText">Begin</span></button>
+        <button type="button" class="btn square pix" id="skipBtn" title="Skip to the next part"><i data-icon="skip"></i><span class="sr">Skip to next part</span></button>
+      </div>
+      <p class="up-next" id="upNext">Then: a 5 minute break</p>
+      <div class="notice pix" id="notice" role="status" hidden>
+        <span id="noticeText"></span>
+        <button type="button" id="noticeOk" class="ok">OK</button>
+      </div>
+    </section>
+  </main>
+
+  <aside id="sounds" class="drawer pix" aria-label="Sounds" hidden>
+    <div class="drawer-head">
+      <h2>Sounds</h2>
+      <button type="button" class="tool pix" data-close aria-label="Close"><i data-icon="close"></i></button>
+    </div>
+    <div class="volume">
+      <label for="vol" class="volume-label"><i data-icon="speaker" id="volIcon"></i>Volume</label>
+      <input type="range" id="vol" min="0" max="100" step="1" value="70">
+      <output id="volOut" for="vol">70%</output>
+    </div>
+    <p class="drawer-sub">Mix whatever helps you settle. You can play more than one.</p>
+    <div class="ambient">
+      <button type="button" class="amb pix" data-sound="rain" aria-pressed="true"><i data-icon="rain"></i><span>Rain<small>on the window glass</small></span><b class="switch" aria-hidden="true"></b></button>
+      <button type="button" class="amb pix" data-sound="wind" aria-pressed="false"><i data-icon="wind"></i><span>Wind<small>through the trees outside</small></span><b class="switch" aria-hidden="true"></b></button>
+      <button type="button" class="amb pix" data-sound="cafe" aria-pressed="false"><i data-icon="cup"></i><span>Café<small>quiet voices and cups</small></span><b class="switch" aria-hidden="true"></b></button>
+      <button type="button" class="amb pix" data-sound="white" aria-pressed="false"><i data-icon="radio"></i><span>White noise<small>soft static on the radio</small></span><b class="switch" aria-hidden="true"></b></button>
+    </div>
+  </aside>
+
+  <aside id="settings" class="drawer pix" aria-label="Timer lengths" hidden>
+    <div class="drawer-head">
+      <h2>Lengths</h2>
+      <button type="button" class="tool pix" data-close aria-label="Close"><i data-icon="close"></i></button>
+    </div>
+    <p class="drawer-sub">Focus, a break in the middle, then focus again.</p>
+    <div class="stepper">
+      <span class="stepper-label" id="focusLbl">Each focus</span>
+      <button type="button" class="btn square pix" data-step="focus" data-dir="-1" aria-label="Shorter focus">-</button>
+      <output id="focusOut" aria-labelledby="focusLbl">25 min</output>
+      <button type="button" class="btn square pix" data-step="focus" data-dir="1" aria-label="Longer focus">+</button>
+    </div>
+    <div class="stepper">
+      <span class="stepper-label" id="brkLbl">Break</span>
+      <button type="button" class="btn square pix" data-step="brk" data-dir="-1" aria-label="Shorter break">-</button>
+      <output id="brkOut" aria-labelledby="brkLbl">5 min</output>
+      <button type="button" class="btn square pix" data-step="brk" data-dir="1" aria-label="Longer break">+</button>
+    </div>
+    <p class="drawer-sub" id="totalOut">Whole session: 55 minutes</p>
+  </aside>
+
+  <aside id="notebook" class="drawer pix" aria-label="Notebook" hidden>
+    <div class="drawer-head">
+      <h2>Notebook</h2>
+      <button type="button" class="tool pix" data-close aria-label="Close"><i data-icon="close"></i></button>
+    </div>
+    <dl class="tally">
+      <div class="pix"><dt>Today</dt><dd id="todayMin">0 min</dd></div>
+      <div class="pix"><dt>This week</dt><dd id="weekMin">0 min</dd></div>
+      <div class="pix"><dt>Sessions done</dt><dd id="doneCount">0</dd></div>
+    </dl>
+    <h3>How your days have been</h3>
+    <ol id="journal" class="journal"></ol>
+  </aside>
+
+  <footer class="credit">Designed by Darshan Karna</footer>
+
+  <script src="timer.js"></script>
+  <script src="scene.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
