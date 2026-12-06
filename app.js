@@ -461,7 +461,7 @@ function loop(t) {
   const e = now(), pos = locate(phases, e);
   const teaFrac = Math.min(1, focusSec(phases, e) / (store.settings.focus * 120));
   Room.draw({ running: running(), kind: pos.kind, done: pos.done, teaFrac, sounds: store.sounds, night: store.theme === "dark" }, still);
-  Clock.draw({ e: Math.min(e, total), total, phases, left: pos.done ? 0 : pos.left, running: running() }, still);
+  Clock.draw({ e: Math.min(e, total), total, phases, left: pos.done ? 0 : pos.left, kind: pos.kind, running: running() }, still);
 }
 
 /* ---------- Start ---------- */
