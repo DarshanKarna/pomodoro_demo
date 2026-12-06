@@ -1,4 +1,6 @@
 @font-face { font-family: "Pixelify Sans"; src: url(fonts/pixelify-sans.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+/* Timer digits only (0-9 and :), a chunkier pixel face that reads clearly at a glance */
+@font-face { font-family: "Press Start 2P"; src: url(fonts/press-start-2p-digits.woff2) format("woff2"); font-display: swap; }
 
 /* Palette: one green world, lit for evening (dark) or for daytime (light) */
 :root {
@@ -160,8 +162,8 @@ i[data-icon] svg { width: 100%; height: 100%; fill: currentColor; shape-renderin
 .clock { width: 288px; height: 426px; }
 .time {
   margin: 14px 0 0;
-  font-size: 4rem; line-height: 1; font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  font: 400 2.75rem/1 "Press Start 2P", var(--font);
+  letter-spacing: 0.02em;
   color: var(--text);
   text-shadow: var(--px) var(--px) 0 var(--px-shadow);
 }
