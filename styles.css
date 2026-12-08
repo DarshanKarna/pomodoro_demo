@@ -13,9 +13,9 @@
   --tea-light: #e2b170;
 
   --bg: #1b2620;
-  --surface: rgba(22, 36, 38, 0.78); /* translucent deep teal-green: the room shows through so the panel sits in it */
-  --panel-edge: rgba(8, 14, 22, 0.5);
-  --panel-hi: rgba(169, 196, 140, 0.1);
+  --surface: rgba(40, 28, 52, 0.8); /* deep dusky plum, a little see-through so it sits in the night room */
+  --panel-edge: rgba(16, 10, 24, 0.55);
+  --panel-hi: rgba(200, 172, 220, 0.12);
   --surface-solid: #24352a;
   --surface-hi: #3b5a44;
   --raised: #3b5a44;
@@ -41,8 +41,8 @@
 }
 :root[data-theme="light"] {
   --bg: #dfe8c8;
-  --surface: rgba(218, 226, 198, 0.9); /* soft sage-cream, quieter than paper white against the green wall */
-  --panel-edge: rgba(27, 38, 32, 0.3);
+  --surface: rgba(192, 176, 206, 0.9); /* muted mauve by day, so dark text stays easy to read */
+  --panel-edge: rgba(48, 32, 60, 0.32);
   --panel-hi: rgba(244, 239, 216, 0.55);
   --surface-solid: #f4efd8;
   --surface-hi: #fffaf0;
