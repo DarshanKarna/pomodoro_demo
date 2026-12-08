@@ -175,16 +175,21 @@ function purr(on) {
   if (!on) {
     if (!purring) return;
     const p = purring; purring = null;
-    p.g.gain.setTargetAtTime(0, ac.currentTime, 0.15);
-    setTimeout(() => p.nodes.forEach((n) => n.stop()), 1000);
+    const gn = p.g.gain, t = ac.currentTime; // drop the pending fade-in so a quick hover can't swell after you leave
+    if (gn.cancelAndHoldAtTime) gn.cancelAndHoldAtTime(t); else { gn.cancelScheduledValues(t); gn.setValueAtTime(gn.value, t); }
+    gn.setTargetAtTime(0, t, 0.4); // trails off rather than cutting out
+    setTimeout(() => p.nodes.forEach((n) => n.stop()), 3000);
     return;
   }
   if (purring || !ac) return; // no sound before the first click: browsers block audio until then
   if (!purrBuf) { if (!purrLoading) loadPurr(ac); return; } // called every frame, so it starts once loaded if she's still hovered
   const a = audio(), s = a.createBufferSource(), g = a.createGain();
   s.buffer = purrBuf; s.loop = true; g.gain.value = 0;
-  s.connect(g).connect(master); s.start(0, Math.random() * purrBuf.duration);
-  g.gain.setTargetAtTime(1, a.currentTime, 0.12);
+  s.playbackRate.value = 0.94 + Math.random() * 0.1; // each purr a touch different in pitch and pace
+  // Soften the recording's hiss and close-mic edge so it sounds like a cat on the sill, not in your ear
+  s.connect(filt(a, "lowpass", 1800)).connect(g).connect(master); s.start(0, Math.random() * purrBuf.duration);
+  g.gain.setValueAtTime(0, a.currentTime + 0.25); // a beat before she reacts
+  g.gain.setTargetAtTime(0.45, a.currentTime + 0.25, 0.5); // builds up gently, like a purr starting
   purring = { g, nodes: [s] };
 }
 const syncAmbient =() => { for (const k of Object.keys(SOUNDS)) ambient(k, store.sounds[k]); };
