@@ -13,7 +13,9 @@
   --tea-light: #e2b170;
 
   --bg: #1b2620;
-  --surface: rgba(36, 53, 42, 0.92);
+  --surface: rgba(22, 36, 38, 0.78); /* translucent deep teal-green: the room shows through so the panel sits in it */
+  --panel-edge: rgba(8, 14, 22, 0.5);
+  --panel-hi: rgba(169, 196, 140, 0.1);
   --surface-solid: #24352a;
   --surface-hi: #3b5a44;
   --raised: #3b5a44;
@@ -39,7 +41,9 @@
 }
 :root[data-theme="light"] {
   --bg: #dfe8c8;
-  --surface: rgba(244, 239, 216, 0.94);
+  --surface: rgba(218, 226, 198, 0.9); /* soft sage-cream, quieter than paper white against the green wall */
+  --panel-edge: rgba(27, 38, 32, 0.3);
+  --panel-hi: rgba(244, 239, 216, 0.55);
   --surface-solid: #f4efd8;
   --surface-hi: #fffaf0;
   --raised: #dde7c2;
@@ -54,7 +58,7 @@
   --tool-hover: #dde7c2;
   --px-shadow: #c9d6ad;
   --notice: #e3ecc9;
-  --track-off: #c9d6ad;
+  --track-off: #b4c59a;
   --track-brk: #ead3a8;
   --scrim: rgba(40, 58, 44, 0.35);
   color-scheme: light;
@@ -152,9 +156,9 @@ i[data-icon] svg { width: 100%; height: 100%; fill: currentColor; shape-renderin
   padding: 24px 24px 20px;
   background: var(--surface);
   box-shadow:
-    var(--px) 0 0 0 var(--ink), calc(var(--px) * -1) 0 0 0 var(--ink),
-    0 var(--px) 0 0 var(--ink), 0 calc(var(--px) * -1) 0 0 var(--ink),
-    inset 0 var(--px) 0 0 var(--surface-hi), 0 16px 24px -8px rgba(10, 16, 12, 0.35);
+    var(--px) 0 0 0 var(--panel-edge), calc(var(--px) * -1) 0 0 0 var(--panel-edge),
+    0 var(--px) 0 0 var(--panel-edge), 0 calc(var(--px) * -1) 0 0 var(--panel-edge),
+    inset 0 var(--px) 0 0 var(--panel-hi), 0 18px 32px -14px rgba(6, 10, 20, 0.3);
   transition: background-color 240ms steps(4);
   animation: panel-in 520ms steps(6) both 120ms;
 }
