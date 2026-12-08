@@ -162,8 +162,10 @@ function makeFrame() {
 
 const OUT = { // daytime greens, and the same hills by moonlight
   day: { sky: ["#cfe0cf", "#c3d8c4", "#b6cfb9", "#a9c6ae"], far: "#93b394", near: "#719a73", tree: "#41694a", lit: "#4f7b56", trunk: "#4a3424", ground: "#557d55", grass: "#62895f", cloud: ["#b8cdbb", "#c9dbcb"] },
-  night: { sky: ["#1c2e33", "#21363a", "#263e3f", "#2b4644"], far: "#304b3e", near: "#273f32", tree: "#1d3326", lit: "#243d2d", trunk: "#1a2419", ground: "#22382a", grass: "#2a4331", cloud: ["#2f4545", "#384f4e"] },
+  // night: blue-black sky fading to a teal glow at the horizon, hills still green under the moon
+  night: { sky: ["#0a1020", "#0e172b", "#122233", "#173037"], far: "#22403a", near: "#1b3529", tree: "#142a20", lit: "#1c3828", trunk: "#141c17", ground: "#172c21", grass: "#21402b", cloud: ["#1c2738", "#253246"] },
 };
+const MOON = [104, 34]; // in the outside view's own pixels
 function makeOutside(night) { // wider than the window so it can drift with the mouse
   const P = OUT[night ? "night" : "day"], [c, x] = mk(140, 104);
   for (let y = 0; y < 104; y++) {
@@ -172,8 +174,9 @@ function makeOutside(night) { // wider than the window so it can drift with the 
   }
   if (night) {
     const rnd = seeded(7);
-    for (let i = 0; i < 34; i++) R(x, Math.floor(rnd() * 140), Math.floor(rnd() * 48), 1, 1, rnd() < 0.3 ? K.y : "#9fb8a8");
-    E(x, 104, 16, 6, 6, "#efe6c4"); E(x, 107, 14, 5, 5, P.sky[0]); // crescent moon
+    for (let i = 0; i < 44; i++) R(x, Math.floor(rnd() * 140), Math.floor(rnd() * 48), 1, 1, rnd() < 0.3 ? K.y : "#b9c9e2");
+    E(x, MOON[0], MOON[1], 11, 11, "#141f36"); E(x, MOON[0], MOON[1], 9, 9, "#1c2a46"); // halo
+    E(x, MOON[0], MOON[1], 7, 7, "#fff5d8"); E(x, MOON[0] + 2, MOON[1] - 2, 2, 2, "#ece2be"); E(x, MOON[0] - 3, MOON[1] + 2, 1, 1, "#ece2be"); // full moon, two faint craters
   }
   const ridge = (base, amp, f, ph, col) => { for (let X = 0; X < 140; X++) { const h = Math.round(base + amp * Math.sin(X / f + ph) + amp * 0.5 * Math.sin(X / (f * 0.4) + ph)); R(x, X, h, 1, 104 - h, col); } };
   ridge(56, 5, 16, 0.4, P.far);
@@ -199,7 +202,7 @@ function makeClouds(night) {
 
 /* ---------- The room ---------- */
 const Room = (() => {
-  let ctx, room, frame, outside, clouds, teapot, pourSpr, mouth, sleepCat, awakeCat, walkCat, plants, radio, glass, gx, mask;
+  let ctx, room, frame, outside, clouds, teapot, pourSpr, mouth, sleepCat, awakeCat, walkCat, plants, radio, glass, gx, glow, lx, mask;
   let mx = 0, my = 0, tilt = 0, frameNo = 0, cloudX = 0, leaves = [], pourT = 0, tailT = -1, wasPouring = false;
   const drops = Array.from({ length: 46 }, () => ({ x: WX0 + Math.random() * 130, y: WY0 + Math.random() * 92, v: 3 + Math.random() * 2 }));
   const beads = Array.from({ length: 10 }, () => ({ x: WX0 + 3 + Math.random() * 114, y: WY0 + 30 + Math.random() * 60, v: Math.random() < 0.4 ? 0.15 : 0 }));
@@ -253,6 +256,7 @@ const Room = (() => {
     walkCat = [both(makeWalker(0)), both(makeWalker(1))];
     plants = [makePlant(0), makePlant(1), makePlant(2)];
     [glass, gx] = mk(WX1 - WX0 + 1, WY1 - WY0 + 1);
+    [glow, lx] = mk(glass.width, glass.height);
     let m; [mask, m] = mk(glass.width, glass.height); // the glass shape, drawn once
     for (let Y = 0; Y < glass.height; Y++) for (let X = 0; X < glass.width; X++) if (inShape(X + WX0, Y + WY0, 0)) R(m, X, Y, 1, 1, "#000");
   }
@@ -387,7 +391,18 @@ const Room = (() => {
     }
 
     // Evening: the room dims and only the candle, the lights and the radio lamp glow
-    if (night) { x.fillStyle = "rgba(12,22,26,0.45)"; x.fillRect(0, 0, 320, 180); }
+    if (night) {
+      x.fillStyle = "rgba(6,12,38,0.58)"; x.fillRect(0, 0, 320, 180); // a deep blue dusk over the room
+      // Moonlight isn't dimmed by the room: add the moon and a soft glow back, kept inside the glass
+      const mx0 = -10 + ox + MOON[0], my0 = -4 + oy + MOON[1];
+      lx.globalCompositeOperation = "source-over"; lx.clearRect(0, 0, glow.width, glow.height);
+      const gr = lx.createRadialGradient(mx0, my0, 6, mx0, my0, 22);
+      gr.addColorStop(0, "rgba(170,195,235,0.22)"); gr.addColorStop(1, "rgba(170,195,235,0)");
+      lx.fillStyle = gr; lx.fillRect(0, 0, glow.width, glow.height);
+      E(lx, mx0, my0, 7, 7, "rgba(255,245,216,0.5)");
+      lx.globalCompositeOperation = "destination-in"; lx.drawImage(mask, 0, 0);
+      x.globalCompositeOperation = "lighter"; x.drawImage(glow, WX0, WY0); x.globalCompositeOperation = "source-over";
+    }
     if (night) { // the candle is lit only in the evening; by day just the wick shows
       const fl = still ? 0 : (Math.random() < 0.3 ? 1 : 0);
       x.globalCompositeOperation = "lighter";
