@@ -164,8 +164,13 @@ function ambient(name, on) {
     n.chatter = setInterval(() => { if (Math.random() < 0.7) syllable(g); }, 70);
   }
 }
-// A purr: low rumble pulsing ~26 times a second, swelling with each breath in and out.
-let purring = null;
+// A real purr, looped. Recording: "Purr (10 sec loopable)" by Insanejeff, public domain, Wikimedia Commons.
+let purring = null, purrBuf = null, purrLoading = false;
+function loadPurr(a) {
+  purrLoading = true;
+  const get = (f) => fetch(f).then((r) => r.arrayBuffer()).then((b) => a.decodeAudioData(b));
+  get("sounds/purr.ogg").catch(() => get("sounds/purr.mp3")).then((b) => { purrBuf = b; }).catch(() => {}); // mp3 for Safari, which can't decode Ogg
+}
 function purr(on) {
   if (!on) {
     if (!purring) return;
@@ -175,11 +180,12 @@ function purr(on) {
     return;
   }
   if (purring || !ac) return; // no sound before the first click: browsers block audio until then
-  const a = audio(), s = loopNoise(a), pulse = a.createGain(), breath = a.createGain(), g = a.createGain();
-  pulse.gain.value = 0.5; breath.gain.value = 0.6; g.gain.value = 0;
-  s.connect(filt(a, "lowpass", 260)).connect(filt(a, "highpass", 60)).connect(pulse).connect(breath).connect(g).connect(master);
-  g.gain.setTargetAtTime(1.4, a.currentTime, 0.12);
-  purring = { g, nodes: [s, lfo(a, 26, 0.5, pulse.gain), lfo(a, 0.5, 0.4, breath.gain)] };
+  if (!purrBuf) { if (!purrLoading) loadPurr(ac); return; } // called every frame, so it starts once loaded if she's still hovered
+  const a = audio(), s = a.createBufferSource(), g = a.createGain();
+  s.buffer = purrBuf; s.loop = true; g.gain.value = 0;
+  s.connect(g).connect(master); s.start(0, Math.random() * purrBuf.duration);
+  g.gain.setTargetAtTime(1, a.currentTime, 0.12);
+  purring = { g, nodes: [s] };
 }
 const syncAmbient =() => { for (const k of Object.keys(SOUNDS)) ambient(k, store.sounds[k]); };
 
