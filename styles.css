@@ -13,9 +13,10 @@
   --tea-light: #e2b170;
 
   --bg: #1b2620;
-  --surface: rgba(40, 28, 52, 0.8); /* deep dusky plum, a little see-through so it sits in the night room */
-  --panel-edge: rgba(16, 10, 24, 0.55);
-  --panel-hi: rgba(200, 172, 220, 0.12);
+  /* Clock panel: deep spruce, a darker shade of the room green with a touch of night blue (analogous, so it settles in; the warm wood and cream digits carry the contrast) */
+  --surface: rgba(18, 33, 33, 0.84);
+  --panel-edge: rgba(6, 12, 14, 0.55);
+  --panel-hi: rgba(169, 196, 140, 0.1);
   --surface-solid: #24352a;
   --surface-hi: #3b5a44;
   --raised: #3b5a44;
@@ -41,9 +42,9 @@
 }
 :root[data-theme="light"] {
   --bg: #dfe8c8;
-  --surface: rgba(192, 176, 206, 0.9); /* muted mauve by day, so dark text stays easy to read */
-  --panel-edge: rgba(48, 32, 60, 0.32);
-  --panel-hi: rgba(244, 239, 216, 0.55);
+  --surface: rgba(26, 45, 43, 0.88); /* same spruce by day, a shade lighter; its text is set light in .panel below */
+  --panel-edge: rgba(12, 22, 20, 0.45);
+  --panel-hi: rgba(207, 224, 180, 0.14);
   --surface-solid: #f4efd8;
   --surface-hi: #fffaf0;
   --raised: #dde7c2;
@@ -162,6 +163,8 @@ i[data-icon] svg { width: 100%; height: 100%; fill: currentColor; shape-renderin
   transition: background-color 240ms steps(4);
   animation: panel-in 520ms steps(6) both 120ms;
 }
+/* The panel stays dark by day, so its text uses the evening colours */
+:root[data-theme="light"] .panel { --text: #f2ead0; --text-soft: #cfe0b4; --text-accent: #a9c48c; --track-off: #3f5a40; --track-brk: #6b5236; }
 @keyframes panel-in { from { opacity: 0; transform: translateY(16px); } }
 .clock { width: 288px; height: 426px; }
 .time {
