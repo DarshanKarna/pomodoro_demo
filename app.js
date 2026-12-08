@@ -164,7 +164,24 @@ function ambient(name, on) {
     n.chatter = setInterval(() => { if (Math.random() < 0.7) syllable(g); }, 70);
   }
 }
-const syncAmbient = () => { for (const k of Object.keys(SOUNDS)) ambient(k, store.sounds[k]); };
+// A purr: low rumble pulsing ~26 times a second, swelling with each breath in and out.
+let purring = null;
+function purr(on) {
+  if (!on) {
+    if (!purring) return;
+    const p = purring; purring = null;
+    p.g.gain.setTargetAtTime(0, ac.currentTime, 0.15);
+    setTimeout(() => p.nodes.forEach((n) => n.stop()), 1000);
+    return;
+  }
+  if (purring || !ac) return; // no sound before the first click: browsers block audio until then
+  const a = audio(), s = loopNoise(a), pulse = a.createGain(), breath = a.createGain(), g = a.createGain();
+  pulse.gain.value = 0.5; breath.gain.value = 0.6; g.gain.value = 0;
+  s.connect(filt(a, "lowpass", 260)).connect(filt(a, "highpass", 60)).connect(pulse).connect(breath).connect(g).connect(master);
+  g.gain.setTargetAtTime(1.4, a.currentTime, 0.12);
+  purring = { g, nodes: [s, lfo(a, 26, 0.5, pulse.gain), lfo(a, 0.5, 0.4, breath.gain)] };
+}
+const syncAmbient =() => { for (const k of Object.keys(SOUNDS)) ambient(k, store.sounds[k]); };
 
 /* ---------- Session state ---------- */
 let phases = buildPhases(store.settings), total = totalSec(phases);
@@ -448,8 +465,14 @@ function size() {
 addEventListener("resize", size);
 
 /* ---------- Motion: the window view drifts gently with the mouse ---------- */
-let tx = 0, ty = 0, mx = 0, my = 0;
-addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { tx = (e.clientX / innerWidth) * 2 - 1; ty = (e.clientY / innerHeight) * 2 - 1; } });
+let tx = 0, ty = 0, mx = 0, my = 0, px = -1, py = -1;
+addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { px = e.clientX; py = e.clientY; tx = (px / innerWidth) * 2 - 1; ty = (py / innerHeight) * 2 - 1; } });
+document.addEventListener("mouseleave", () => { px = py = -1; });
+function catHovered() { // pointer mapped into the room's 320x180 pixels; checked every frame since she walks
+  if (px < 0) return false;
+  const r = roomCanvas.getBoundingClientRect();
+  return Room.catAt((px - r.left) * 320 / r.width, (py - r.top) * 180 / r.height);
+}
 
 let lastDraw = 0;
 function loop(t) {
@@ -458,6 +481,7 @@ function loop(t) {
   lastDraw = t;
   mx += (tx - mx) * 0.12; my += (ty - my) * 0.12;
   Room.setMouse(mx, my);
+  purr(catHovered());
   const e = now(), pos = locate(phases, e);
   const teaFrac = Math.min(1, focusSec(phases, e) / (store.settings.focus * 120));
   Room.draw({ running: running(), kind: pos.kind, done: pos.done, teaFrac, sounds: store.sounds, night: store.theme === "dark" }, still);

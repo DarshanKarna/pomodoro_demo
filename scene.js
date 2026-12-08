@@ -258,6 +258,7 @@ const Room = (() => {
   }
 
   function setMouse(nx, ny) { mx = nx; my = ny; }
+  const catAt = (px, py) => px >= cat.x + 2 && px < cat.x + 30 && py >= 95 && py < 111; // her body inside the 32x18 sprite
   function celebrate() {
     leaves = Array.from({ length: 40 }, () => ({ x: Math.random() * 320, y: -Math.random() * 120, v: 0.6 + Math.random() * 0.8, ph: Math.random() * 6, col: [K.l, K.s, K.T, K.n][Math.floor(Math.random() * 4)] }));
   }
@@ -416,7 +417,7 @@ const Room = (() => {
     }
   }
 
-  return { init, draw, setMouse, celebrate };
+  return { init, draw, setMouse, celebrate, catAt };
 })();
 
 /* ---------- The pendulum wall clock ---------- */
